@@ -297,7 +297,38 @@ impl Tokens {
     }
 
     pub fn get(ctx: &egui::Context) -> Tokens {
-        if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() }
+        let base = if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() };
+        match ctx.data(|d| d.get_temp::<Color32>(Self::bar_key())) {
+            Some(bar) => base.on_bar(bar),
+            None => base,
+        }
+    }
+
+    /// The colour of the merged title bar: Excel's green, deeper in the dark theme.
+    pub fn bar_color(ctx: &egui::Context) -> Color32 {
+        if ctx.global_style().visuals.dark_mode { Color32::from_rgb(0x18, 0x5C, 0x37) } else { Color32::from_rgb(0x21, 0x73, 0x46) }
+    }
+
+    /// The `ctx.data` key that marks drawing on the coloured title bar.
+    pub fn bar_key() -> egui::Id {
+        egui::Id::new("title_bar_tint")
+    }
+
+    /// These tokens for controls drawn on the coloured title bar `bar`: white text and icons, a
+    /// white switch, and a lightened search field.
+    pub fn on_bar(mut self, bar: Color32) -> Tokens {
+        let white = Color32::WHITE;
+        self.window = bar;
+        self.text = white;
+        self.text_dim = white.gamma_multiply(0.9);
+        self.text_disabled = white.gamma_multiply(0.5);
+        self.accent = white;
+        self.on_accent = bar;
+        self.input_bg = bar.lerp_to_gamma(white, 0.16);
+        self.input_border = bar.lerp_to_gamma(white, 0.5);
+        self.hover = Color32::from_white_alpha(36);
+        self.pressed = Color32::from_white_alpha(64);
+        self
     }
 
     /// The ring around a focused control on a popup or menu surface. The sheet's own focus colour

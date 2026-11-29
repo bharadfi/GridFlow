@@ -32,6 +32,14 @@ pub(super) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 26.0 };
 
 /// Draws the title bar: drag/maximize, AutoSave toggle, Home/Save/Undo/Redo/More, search, share, comments and theme controls, with a centered truncated title.
 pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
+    // Everything in the bar is drawn white on the bar's colour.
+    let bar = Tokens::bar_color(ui.ctx());
+    ui.ctx().data_mut(|d| d.insert_temp(Tokens::bar_key(), bar));
+    title_bar_inner(app, ui);
+    ui.ctx().data_mut(|d| d.remove_temp::<Color32>(Tokens::bar_key()));
+}
+
+fn title_bar_inner(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let ch = TITLE_CONTROL_H;
     egui::Panel::top("title_bar").exact_size(TITLE_BAR_H).frame(egui::Frame::NONE.fill(t.window)).show(ui, |ui| {
@@ -223,11 +231,12 @@ pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
     if fullscreen {
         return;
     }
-    let t = Tokens::get(ctx);
+    let t = Tokens::get(ctx).on_bar(Tokens::bar_color(ctx));
     let screen = ctx.content_rect();
     let controls = egui::Rect::from_min_size(egui::pos2(screen.max.x - 3.0 * CONTROL_W, screen.min.y), egui::vec2(3.0 * CONTROL_W, CONTROL_TITLE_H));
     egui::Area::new(egui::Id::unique("gc_window_controls")).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
         ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+        ui.painter().rect_filled(controls, 0.0, t.window);
         ui.horizontal(|ui| {
             for kind in ["minimize", "maximize", "close"] {
                 let (r, resp) = ui.allocate_exact_size(egui::vec2(CONTROL_W, CONTROL_TITLE_H), egui::Sense::click());

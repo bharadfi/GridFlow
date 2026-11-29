@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.1
+
+### Changed
+- One title bar: the window's title bar and the app's own title row are merged into a single row, green like Excel, with the document name shown once in the middle and the minimize, maximize and close buttons at the right. Set `GRIDCRAFT_SYSTEM_TITLEBAR=1` to bring back the system title bar.
+
 ## 0.20.0
 
 First release of **GridFlow** by FBH, built on GridCraft 0.20.0.
