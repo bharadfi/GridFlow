@@ -7,10 +7,14 @@
   ],
   "icon": "assets/app-icon/gridflow.ico",
   "localization": [],
-  "extensions": [],
+  "extensions": [
+    "UI",
+    "Util"
+  ],
   "payloads": [
     "gridcraft-cli.exe",
-    "gridflow.exe"
+    "gridflow.exe",
+    "gridflow_thumb.dll"
   ],
   "registry": [
     [
@@ -147,15 +151,33 @@
     ],
     [
       "-1",
-      "Software\\GridFlow\\Installer",
-      "DesktopShortcut",
-      "[DESKTOPSHORTCUT]"
+      "Software\\Classes\\CLSID\\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}",
+      "",
+      "GridFlow thumbnail handler"
     ],
     [
       "-1",
-      "Software\\GridFlow\\Installer",
-      "DesktopShortcutComponent",
+      "Software\\Classes\\CLSID\\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}",
+      "DisableProcessIsolation",
       "#1"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}\\InprocServer32",
+      "",
+      "[#GridflowThumbDll]"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}\\InprocServer32",
+      "ThreadingModel",
+      "Apartment"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.Workbook\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{17F5824F-FAE8-596D-870A-A4D9B604D9CD}"
     ]
   ],
   "mode": "dualScope"

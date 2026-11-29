@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <?ifndef HasCraftFontLicences ?>
   <?define HasCraftFontLicences=0 ?>
   <?endif?>
@@ -14,170 +14,26 @@
     <Icon Id="GridflowIcon.ico" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="GridflowIcon.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/bharadfi/GridFlow" />
-    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/bharadfi/GridFlow" />
     <Property Id="ARPHELPLINK" Value="https://github.com/bharadfi/GridFlow/issues" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
 
-    <!-- An explicit command-line value wins. Otherwise retain the previous installation's
-         choice, defaulting to off for a fresh install. Run only in the first sequence so the
-         execute sequence cannot reload the old choice after the user unchecks the box. -->
-    <Property Id="DESKTOPSHORTCUT" Secure="yes" />
-    <Property Id="SAVEDDESKTOPSHORTCUT" Secure="yes">
-      </Property>
-    <SetProperty Id="DESKTOPSHORTCUT" Action="LoadDesktopShortcutPreference" Value="1" After="CraftLoadOption1U" Sequence="first" Condition="NOT DESKTOPSHORTCUT AND SAVEDDESKTOPSHORTCUT = &quot;1&quot;" />
-    <SetProperty Id="DESKTOPSHORTCUT" Action="DefaultDesktopShortcut" Value="0" After="LoadDesktopShortcutPreference" Sequence="first" Condition="NOT DESKTOPSHORTCUT" />
-    <SetProperty Id="DesktopShortcutChoice" Value="1" After="DefaultDesktopShortcut" Sequence="ui" Condition="DESKTOPSHORTCUT = &quot;1&quot;" />
-
-    <Property Id="DefaultUIFont" Value="GridflowUIFont" />
-    <Property Id="ErrorDialog" Value="GridflowErrorDlg" />
-    <EnsureTable Id="ListBox" />
+    <!-- Installer UI (#198): WixUI_InstallDir is welcome, the install folder (with Browse), progress, then a finish page so
+         people can see the install worked and where it went. Its dialogs and bitmaps are WiX's own
+         (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
+         LICENSE-APACHE. The finish page offers to launch GridFlow (ticked by default) through
+         WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch GridFlow" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#GridflowExe]" />
+    <CustomAction Id="LaunchGridflow" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
     <UI>
-      <TextStyle Id="GridflowUIFont" FaceName="Segoe UI" Size="9" />
-      <Dialog Id="DesktopShortcutDlg" Width="320" Height="150" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Heading" Type="Text" X="15" Y="15" Width="290" Height="20" Text="Install GridFlow" />
-        <Control Id="Description" Type="Text" X="15" Y="40" Width="290" Height="28" Text="Install GridFlow using the account option you selected." />
-        <Control Id="DesktopShortcutCheckbox" Type="CheckBox" X="15" Y="76" Width="290" Height="18" Property="DesktopShortcutChoice" CheckBoxValue="1" Text="Create a &amp;desktop shortcut" />
-        <Control Id="Install" Type="PushButton" X="165" Y="118" Width="65" Height="20" Default="yes" DefaultCondition="ALLUSERS = 1" HideCondition="ALLUSERS &lt;&gt; 1" ShowCondition="ALLUSERS = 1" Text="&amp;Next">
-          <!-- An unchecked checkbox clears its property. Publish an explicit zero so the
-               elevated execute sequence receives an unambiguous opt-out. -->
-          <Publish Property="DESKTOPSHORTCUT" Value="1" Condition="DesktopShortcutChoice" />
-          <Publish Property="DESKTOPSHORTCUT" Value="0" Condition="NOT DesktopShortcutChoice" />
-          <Publish Event="EndDialog" Value="Return" />
-        </Control>
-        <Control Id="InstallUser" Type="PushButton" DefaultCondition="ALLUSERS &lt;&gt; 1" HideCondition="ALLUSERS = 1" ShowCondition="ALLUSERS &lt;&gt; 1" X="165" Y="118" Width="65" Height="20" Text="&amp;Next">
-          <!-- An unchecked checkbox clears its property. Publish an explicit zero so the
-               elevated execute sequence receives an unambiguous opt-out. -->
-          <Publish Property="DESKTOPSHORTCUT" Value="1" Condition="DesktopShortcutChoice" />
-          <Publish Property="DESKTOPSHORTCUT" Value="0" Condition="NOT DesktopShortcutChoice" />
-          <Publish Event="EndDialog" Value="Return" />
-        </Control>
-        <Control Id="Cancel" Type="PushButton" X="240" Y="118" Width="65" Height="20" Cancel="yes" Text="Cancel">
-          <Publish Event="EndDialog" Value="Exit" />
-        </Control>
-      </Dialog>
-
-      <!-- Where to install: shown after costing, because the folder controls need Windows Installer's
-           directory manager (error 2732 otherwise). Install validates and sets the folder before closing. -->
-      <Dialog Id="GridFolderDlg" Width="320" Height="160" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="FolderHeading" Type="Text" X="15" Y="15" Width="290" Height="20" Text="Where do you want to install GridFlow?" />
-        <Control Id="FolderDescription" Type="Text" X="15" Y="40" Width="290" Height="28" Text="Type a folder or click Browse to pick any drive and folder." />
-        <Control Id="InstallToLabel" Type="Text" X="15" Y="76" Width="290" Height="12" Text="Install &amp;to:" />
-        <Control Id="InstallTo" Type="PathEdit" X="15" Y="90" Width="222" Height="18" Property="INSTALLFOLDER" />
-        <Control Id="Browse" Type="PushButton" X="243" Y="88" Width="62" Height="22" Text="B&amp;rowse...">
-          <Publish Event="SpawnDialog" Value="BrowseFolder" />
-        </Control>
-        <Control Id="FolderInstall" Type="PushButton" X="165" Y="128" Width="65" Height="20" Default="yes" DefaultCondition="ALLUSERS = 1" ElevationShield="yes" HideCondition="ALLUSERS &lt;&gt; 1" ShowCondition="ALLUSERS = 1" Text="&amp;Install">
-          <Publish Event="SetTargetPath" Value="INSTALLFOLDER" Order="1" />
-          <Publish Event="EndDialog" Value="Return" Order="2" />
-        </Control>
-        <Control Id="FolderInstallUser" Type="PushButton" DefaultCondition="ALLUSERS &lt;&gt; 1" HideCondition="ALLUSERS = 1" ShowCondition="ALLUSERS &lt;&gt; 1" X="165" Y="128" Width="65" Height="20" Text="&amp;Install">
-          <Publish Event="SetTargetPath" Value="INSTALLFOLDER" Order="1" />
-          <Publish Event="EndDialog" Value="Return" Order="2" />
-        </Control>
-        <Control Id="FolderCancel" Type="PushButton" X="240" Y="128" Width="65" Height="20" Cancel="yes" Text="Cancel">
-          <Publish Event="EndDialog" Value="Exit" />
-        </Control>
-      </Dialog>
-
-      <!-- Windows Installer's own folder browser, in native controls: the drive and parent list, the
-           folders at the current level, Up, New folder, and the full path to type. -->
-      <Dialog Id="BrowseFolder" Width="370" Height="270" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Title" Type="Text" X="20" Y="15" Width="330" Height="25" Text="Choose an install folder" />
-        <Control Id="LookInLabel" Type="Text" X="20" Y="45" Width="100" Height="12" Text="&amp;Look in:" />
-        <Control Id="DirectoryCombo" Type="DirectoryCombo" X="20" Y="58" Width="215" Height="80" Property="INSTALLFOLDER" Fixed="yes" Remote="yes">
-          <Subscribe Event="IgnoreChange" Attribute="IgnoreChange" />
-        </Control>
-        <Control Id="Up" Type="PushButton" X="245" Y="57" Width="40" Height="19" Text="&amp;Up">
-          <Publish Event="DirectoryListUp" Value="0" />
-        </Control>
-        <Control Id="NewFolder" Type="PushButton" X="290" Y="57" Width="60" Height="19" Text="&amp;New folder">
-          <Publish Event="DirectoryListNew" Value="0" />
-        </Control>
-        <Control Id="DirectoryList" Type="DirectoryList" X="20" Y="82" Width="330" Height="105" Property="INSTALLFOLDER" Sunken="yes" TabSkip="no" />
-        <Control Id="FolderLabel" Type="Text" X="20" Y="195" Width="100" Height="12" Text="&amp;Folder name:" />
-        <Control Id="PathEdit" Type="PathEdit" X="20" Y="209" Width="330" Height="18" Property="INSTALLFOLDER" />
-        <Control Id="OK" Type="PushButton" X="195" Y="237" Width="75" Height="23" Default="yes" Text="OK">
-          <Publish Event="SetTargetPath" Value="INSTALLFOLDER" Order="1" />
-          <Publish Event="EndDialog" Value="Return" Order="2" />
-        </Control>
-        <Control Id="Cancel" Type="PushButton" X="280" Y="237" Width="70" Height="23" Cancel="yes" Text="Cancel">
-          <Publish Event="Reset" Value="0" Order="1" />
-          <Publish Event="EndDialog" Value="Return" Order="2" />
-        </Control>
-      </Dialog>
-
-      <!-- Windows Installer requires these support dialogs for authored full UI (ICE20).
-           They contain only installer messages and standard response controls. -->
-      <Dialog Id="GridflowErrorDlg" Width="320" Height="120" Title="GridFlow Setup" ErrorDialog="yes" NoMinimize="yes">
-        <Control Id="ErrorText" Type="Text" X="15" Y="15" Width="290" Height="65" TabSkip="no" />
-        <Control Id="A" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="Abort" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorAbort" />
-        </Control>
-        <Control Id="C" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="Cancel" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorCancel" />
-        </Control>
-        <Control Id="I" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="Ignore" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorIgnore" />
-        </Control>
-        <Control Id="N" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="No" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorNo" />
-        </Control>
-        <Control Id="O" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="OK" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorOk" />
-        </Control>
-        <Control Id="R" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="Retry" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorRetry" />
-        </Control>
-        <Control Id="Y" Type="PushButton" X="15" Y="90" Width="65" Height="20" Text="Yes" TabSkip="yes">
-          <Publish Event="EndDialog" Value="ErrorYes" />
-        </Control>
-      </Dialog>
-      <Dialog Id="FilesInUse" Width="320" Height="190" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Description" Type="Text" X="15" Y="15" Width="290" Height="35" Text="Close the applications listed below, then choose Retry. Ignore may require a restart." />
-        <Control Id="Files" Type="ListBox" X="15" Y="55" Width="290" Height="85" Property="FileInUseProcess" />
-        <Control Id="Retry" Type="PushButton" X="95" Y="155" Width="65" Height="20" Default="yes" Text="Retry">
-          <Publish Event="EndDialog" Value="Retry" />
-        </Control>
-        <Control Id="Ignore" Type="PushButton" X="167" Y="155" Width="65" Height="20" Text="Ignore">
-          <Publish Event="EndDialog" Value="Ignore" />
-        </Control>
-        <Control Id="Cancel" Type="PushButton" X="240" Y="155" Width="65" Height="20" Cancel="yes" Text="Cancel">
-          <Publish Event="EndDialog" Value="Exit" />
-        </Control>
-      </Dialog>
-      <Dialog Id="SetupCompleteDlg" Width="320" Height="110" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Message" Type="Text" X="15" Y="20" Width="290" Height="35" Text="GridFlow setup completed." />
-        <Control Id="Close" Type="PushButton" X="240" Y="75" Width="65" Height="20" Default="yes" Cancel="yes" Text="Close">
-          <Publish Event="EndDialog" Value="Return" />
-        </Control>
-      </Dialog>
-      <Dialog Id="SetupCanceledDlg" Width="320" Height="110" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Message" Type="Text" X="15" Y="20" Width="290" Height="35" Text="GridFlow setup was canceled." />
-        <Control Id="Close" Type="PushButton" X="240" Y="75" Width="65" Height="20" Default="yes" Cancel="yes" Text="Close">
-          <Publish Event="EndDialog" Value="Return" />
-        </Control>
-      </Dialog>
-      <Dialog Id="SetupFailedDlg" Width="320" Height="110" Title="GridFlow Setup" NoMinimize="yes">
-        <Control Id="Message" Type="Text" X="15" Y="20" Width="290" Height="35" Text="GridFlow setup could not finish. See the installer message or log for details." />
-        <Control Id="Close" Type="PushButton" X="240" Y="75" Width="65" Height="20" Default="yes" Cancel="yes" Text="Close">
-          <Publish Event="EndDialog" Value="Return" />
-        </Control>
-      </Dialog>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchGridflow" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
-    <InstallUISequence>
-      <!-- Component conditions must see the choice before costing. Do not show the choice
-           during basic/silent installs, repair or uninstall. -->
-      <Show Dialog="DesktopShortcutDlg" Before="CostInitialize" Condition="NOT Installed AND NOT REMOVE AND UILevel = 5" />
-      <Show Dialog="GridFolderDlg" After="CostFinalize" Condition="NOT Installed AND NOT REMOVE AND UILevel = 5" />
-      <Show Dialog="SetupCompleteDlg" OnExit="success" Condition="UILevel = 5" />
-      <Show Dialog="SetupCanceledDlg" OnExit="cancel" Condition="UILevel = 5" />
-      <Show Dialog="SetupFailedDlg" OnExit="error" Condition="UILevel = 5" />
-    </InstallUISequence>
-    <AdminUISequence>
-      <Show Dialog="SetupCompleteDlg" OnExit="success" Condition="UILevel = 5" />
-      <Show Dialog="SetupCanceledDlg" OnExit="cancel" Condition="UILevel = 5" />
-      <Show Dialog="SetupFailedDlg" OnExit="error" Condition="UILevel = 5" />
-    </AdminUISequence>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="CraftSuiteFolder" Name="FBH">
@@ -185,7 +41,6 @@
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
-    <StandardDirectory Id="DesktopFolder" />
 
     <Feature Id="Main" Title="GridFlow" Level="1">
       <?if $(var.HasCraftFontLicences) = 1 ?>
@@ -193,9 +48,7 @@
       <?endif?>
       <ComponentGroupRef Id="GridflowFiles" />
     </Feature>
-  <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\GridFlow\Installer" Name="DesktopShortcut" Type="raw" />
-    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\GridFlow\Installer" Name="DesktopShortcut" Type="raw" />
-    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1U" Value="[CRAFT_OPTION_1_U]" After="CraftLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
+  </Package>
 
   <Fragment>
     <?if $(var.HasCraftFontLicences) = 1 ?>
@@ -243,21 +96,22 @@
       <RegistryValue Root="HKMU" Key="Software\GridFlow" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
 
+      <!-- Explorer thumbnails: a small DLL that asks gridcraft-cli to draw the first page. Registered under the
+           app's own ProgIds, so it applies only where GridFlow opens the file, and never takes over an
+           extension. -->
+      <Component Id="GridflowThumbnail">
+        <File Id="GridflowThumbDll" Source="$(var.BinDir)\gridflow_thumb.dll" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}" Value="GridFlow thumbnail handler" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}" Name="DisableProcessIsolation" Value="1" Type="integer" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}\InprocServer32" Value="[#GridflowThumbDll]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{17F5824F-FAE8-596D-870A-A4D9B604D9CD}\InprocServer32" Name="ThreadingModel" Value="Apartment" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\GridFlow.Workbook\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{17F5824F-FAE8-596D-870A-A4D9B604D9CD}" Type="string" />
+      </Component>
+
       <Component Id="GridflowCli">
         <File Id="GridflowCliExe" Source="$(var.BinDir)\gridcraft-cli.exe" KeyPath="yes" />
       </Component>
 
-      <!-- Persist both on and off, independently of the optional shortcut. AppSearch reads
-           this before MajorUpgrade removes the previous product. -->
-      <Component Id="DesktopShortcutPreference">
-        <RegistryValue Root="HKMU" Key="Software\GridFlow\Installer" Name="DesktopShortcut" Value="[DESKTOPSHORTCUT]" Type="string" KeyPath="yes" />
-      </Component>
-      <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT = &quot;1&quot;">
-        <Shortcut Id="DesktopShortcut" Name="GridFlow" Description="GridFlow spreadsheet" Target="[#GridflowExe]" WorkingDirectory="INSTALLFOLDER" Icon="GridflowIcon.ico" IconIndex="0" />
-        <!-- HKMU resolves to HKLM for this per-machine package, so another account can
-             uninstall the marker too. MSI root -1 also satisfies ICE43 for this shortcut. -->
-        <RegistryValue Root="HKMU" Key="Software\GridFlow\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
-      </Component>
     </ComponentGroup>
   </Fragment>
 </Wix>

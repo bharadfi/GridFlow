@@ -1,0 +1,5 @@
+[Thumbnailer Entry]
+# File managers (Files, Dolphin, Thunar, ...) run this to picture the top left of the first sheet of a file.
+TryExec=gridcraft-cli
+Exec=gridcraft-cli thumbnail %i %o --size %s
+MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel.sheet.macroEnabled.12;application/vnd.ms-excel.sheet.binary.macroEnabled.12;application/vnd.oasis.opendocument.spreadsheet;

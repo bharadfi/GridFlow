@@ -22,3 +22,6 @@ log = { workspace = true }
 # `check`: validating the packages GridFlow writes (content types, relationships).
 zip = { workspace = true }
 quick-xml = { workspace = true }
+# `thumbnail`: a picture of a sheet for file managers.
+skrifa = "0.47"
+tiny-skia = "0.12"
