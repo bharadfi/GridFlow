@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.19.1
+## 0.20.0
 
-First release of **GridFlow** by FBH, built on GridCraft 0.19.1.
+First release of **GridFlow** by FBH, built on GridCraft 0.20.0.
 
 ### Added
 - New name and logo; developer shown as FBH.
