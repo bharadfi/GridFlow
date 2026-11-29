@@ -1,0 +1,162 @@
+{
+  "id": "gridflow",
+  "name": "GridFlow",
+  "upgradeCode": "C37A31A8-DC3F-58F0-A8AE-6517BF7F4506",
+  "sources": [
+    "gridflow.wxs"
+  ],
+  "icon": "assets/app-icon/gridflow.ico",
+  "localization": [],
+  "extensions": [],
+  "payloads": [
+    "gridcraft-cli.exe",
+    "gridflow.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridflow.exe",
+      "",
+      "[#GridflowExe]"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.Workbook",
+      "",
+      "GridFlow Workbook"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.Workbook\\DefaultIcon",
+      "",
+      "\"[#GridflowExe]\",0"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.Workbook\\shell\\open\\command",
+      "",
+      "\"[#GridflowExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.TextData",
+      "",
+      "GridFlow Text Data"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.TextData\\DefaultIcon",
+      "",
+      "\"[#GridflowExe]\",0"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\GridFlow.TextData\\shell\\open\\command",
+      "",
+      "\"[#GridflowExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.xlsx\\OpenWithProgids",
+      "GridFlow.Workbook",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.xlsm\\OpenWithProgids",
+      "GridFlow.Workbook",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.xlsb\\OpenWithProgids",
+      "GridFlow.Workbook",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.ods\\OpenWithProgids",
+      "GridFlow.Workbook",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.csv\\OpenWithProgids",
+      "GridFlow.TextData",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.tsv\\OpenWithProgids",
+      "GridFlow.TextData",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.vcf\\OpenWithProgids",
+      "GridFlow.TextData",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities",
+      "ApplicationName",
+      "GridFlow"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities",
+      "ApplicationDescription",
+      "Open-source spreadsheet for .xlsx, CSV and TSV files"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities\\FileAssociations",
+      ".xlsx",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities\\FileAssociations",
+      ".xlsm",
+      "GridFlow.Workbook"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities\\FileAssociations",
+      ".csv",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities\\FileAssociations",
+      ".tsv",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Capabilities\\FileAssociations",
+      ".vcf",
+      "GridFlow.TextData"
+    ],
+    [
+      "-1",
+      "Software\\RegisteredApplications",
+      "GridFlow",
+      "Software\\GridFlow\\Capabilities"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Installer",
+      "DesktopShortcut",
+      "[DESKTOPSHORTCUT]"
+    ],
+    [
+      "-1",
+      "Software\\GridFlow\\Installer",
+      "DesktopShortcutComponent",
+      "#1"
+    ]
+  ],
+  "mode": "dualScope"
+}
