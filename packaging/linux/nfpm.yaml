@@ -28,7 +28,7 @@ description: |-
 overrides:
   deb:
     depends:
-      - libc6 (>= 2.35)
+      - libc6 (>= 2.39)
       - libgcc-s1
       - libxkbcommon0
       - libvulkan1 | libegl1
